@@ -22,6 +22,8 @@ import {
   UserPlus,
   Calendar,
   ClipboardList,
+  Download,
+  Database,
 } from 'lucide-react';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -31,7 +33,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
-const STORAGE_KEY = 'laporan_bulanan_pd_v1';
+const STORAGE_KEY = 'laporan_bulanan_pd_v2';
 const CLOUD_DOC_ID = 'default_laporan_bulanan';
 
 const INITIAL_IDENTITAS = {
@@ -41,10 +43,118 @@ const INITIAL_IDENTITAS = {
   kecamatan: '',
   kabupaten: '',
   provinsi: '',
-  bulan: '12',
+  bulan: '11',
   tahun: '2026',
   namaPengesah: '',
   daftarDesaText: '',
+};
+
+const INITIAL_DOKUMEN = {
+  hasilKunjungan: '',
+  tindakLanjut: '',
+  rekomendasi: '',
+};
+
+const SAMPLE_NOV_2026 = {
+  identitas: {
+    nama: 'WAHIDIN ILMI, S.Pd',
+    jabatan: 'Pendamping Desa / Koordinator Kecamatan',
+    nomorId: '',
+    kecamatan: 'WANARAYA',
+    kabupaten: 'BARITO KUALA',
+    provinsi: 'KALIMANTAN SELATAN',
+    bulan: '11',
+    tahun: '2026',
+    namaPengesah: '',
+    daftarDesaText:
+      'Kolam Kanan, Babat Raya, Sidomulyo, Waringin Kencana, Dwipasari, Roham Raya, Tumih, Kolam Makmur, Simpang Jaya, Pinang Habang, Surya Kanta, Sumber Rahayu, Kolam Kiri',
+  },
+  activities: [
+    {
+      id: 'nov-1',
+      tanggal: '2026-11-03',
+      lokasi: 'Desa Dwipasari',
+      uraian:
+        'Koordinasi Pendampingan dan Kunjungan Lapangan bersama BPD serta Pemerintah Desa terkait kesepakatan Peraturan Desa tentang RPJM Desa dan pemantauan pembelajaran mandiri P3S.',
+      output: 'Kesepakatan substansi Perdes RPJM Desa & progres P3S',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+    {
+      id: 'nov-2',
+      tanggal: '2026-11-04',
+      lokasi: 'Desa Surya Kanta',
+      uraian:
+        'Peningkatan kapasitas Kader Pembangunan Manusia (KPM), pendampingan eHDW Learning dan LMS, serta fasilitasi evaluasi APBDes Perubahan dan SDGs Desa.',
+      output: 'Kader KPM terlatih LMS/eHDW & draf perbaikan APBDes P',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+    {
+      id: 'nov-3',
+      tanggal: '2026-11-06',
+      lokasi: 'Desa Sumber Rahayu',
+      uraian:
+        'Fasilitasi penyusunan Perubahan APBDes Tahun Anggaran 2026 serta monitoring pembelajaran mandiri oleh Tim Pelaksana P3S Desa.',
+      output: 'Dokumen Perubahan APBDes terfasilitasi & laporan P3S',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+    {
+      id: 'nov-4',
+      tanggal: '2026-11-09',
+      lokasi: 'Desa Tumih',
+      uraian:
+        'Fasilitasi dan monitoring progres pelatihan mandiri melalui LMS untuk P3S serta perbaikan hasil evaluasi APBDes Perubahan TA 2026.',
+      output: 'Progres pelatihan LMS P3S & perbaikan evaluasi APBDes P',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+    {
+      id: 'nov-5',
+      tanggal: '2026-11-10',
+      lokasi: 'Desa Kolam Kiri',
+      uraian:
+        'Koordinasi pendampingan perbaikan hasil evaluasi APBDes Perubahan TA 2026 (penyelarasan sumber dana) serta monitoring pelatihan mandiri eHDW Learning.',
+      output: 'Penyelarasan sumber dana APBDes P & rekap peserta eHDW',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+    {
+      id: 'nov-6',
+      tanggal: '2026-11-11',
+      lokasi: 'Desa Kolam Kanan',
+      uraian:
+        'Koordinasi pendampingan dan kunjungan lapangan perbaikan evaluasi APBDes Perubahan hasil kecamatan, persiapan posting Siskeudes, serta pengumpulan sertifikat eHDW.',
+      output: 'Kesiapan posting Siskeudes & pengumpulan sertifikat pelatihan',
+      jamKerja: 8,
+      sumber: 'Contoh Nov 2026',
+    },
+  ],
+  dokumen: {
+    hasilKunjungan:
+      'Pendampingan intensif telah diberikan dalam fasilitasi penyusunan dan perbaikan hasil evaluasi APBDes Perubahan Tahun Anggaran 2026 di beberapa desa, antara lain Surya Kanta, Sumber Rahayu, Tumih, Kolam Kiri, Kolam Kanan, Babat Raya, Roham Raya, Sidomulyo, Kolam Makmur, Simpang Jaya, dan Pinang Habang. Fasilitasi ini mencakup penyelarasan sumber dana, kelengkapan dokumen RKA, serta persiapan syarat untuk proses posting pada aplikasi Siskeudes.\n\nSelain itu, koordinasi lintas sektor dan pendampingan penguatan kapasitas kader desa, KPM, serta tim P3S telah dilakukan melalui pemanfaatan eHDW Learning dan LMS, sinkronisasi ketahanan pangan, pengembangan BUMDes, serta koordinasi pengurus Koperasi Desa Merah Putih (KDMP).',
+    tindakLanjut:
+      'Memastikan seluruh desa menuntaskan proses posting Anggaran Pendapatan dan Belanja Desa Perubahan (APBDes P) pada aplikasi Siskeudes sesuai jadwal yang telah ditetapkan.\nMelakukan pemantauan berkelanjutan terhadap progres dan implementasi pembelajaran mandiri eHDW Learning serta LMS oleh kader desa dan Tim Pelaksana P3S.\nMendorong percepatan penginputan data dan verifikasi kelengkapan Profil Desa oleh Pendamping Lokal Desa (PLD) dan pemerintah desa.\nMenganalisis hasil evaluasi APBDes P untuk merumuskan strategi pendampingan yang lebih efektif dalam perencanaan anggaran desa tahun berikutnya.',
+    rekomendasi:
+      'Pemerintah desa diharapkan lebih cermat dalam proses penyusunan dan perubahan APBDes, serta memperhatikan hasil evaluasi untuk perbaikan berkelanjutan dan akuntabilitas.\nMeningkatkan partisipasi aktif kader desa dan perangkat desa dalam pembelajaran mandiri melalui platform eHDW Learning dan LMS untuk peningkatan kapasitas sumber daya manusia desa.\nMemastikan kelengkapan dan akurasi data Profil Desa sebagai dasar perencanaan pembangunan yang tepat sasaran.',
+  },
+  rencanaKerja: [
+    {
+      id: 'plan-1',
+      mingguKe: 'Minggu 1',
+      lokasi: 'Desa Binaan Wanaraya',
+      agenda: 'Finalisasi posting APBDes Perubahan di Siskeudes dan rekap sertifikat eHDW/LMS.',
+      targetOutput: 'APBDes P terposting & rekap pelatihan lengkap',
+    },
+    {
+      id: 'plan-2',
+      mingguKe: 'Minggu 2',
+      lokasi: 'Desa Binaan Wanaraya',
+      agenda: 'Pendampingan penyusunan dokumen RPJM Desa / RKP Desa serta penguatan BUMDes dan KDMP.',
+      targetOutput: 'Draf dokumen perencanaan & rencana usaha BUMDes/KDMP',
+    },
+  ],
 };
 
 const BULAN_LABEL = {
@@ -61,6 +171,7 @@ const MONTH_MAP = {
 };
 
 const TABS = [
+  { id: 'generator-a4', label: 'Generator Laporan A4', icon: FileText },
   { id: 'input-data', label: 'Input Data', icon: SlidersHorizontal },
   { id: 'generate-pdf', label: '1. Generate dari PDF', icon: FileUp },
   { id: 'kunjungan', label: '2. Kunjungan Lapangan', icon: MapPin },
@@ -71,33 +182,43 @@ const TABS = [
 ];
 
 function normalizeDateToken(rawText, fallbackYear, fallbackMonth) {
-  const slashMatch = rawText.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  const slashMatch = rawText.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})\b/);
   if (slashMatch) {
-    return `${slashMatch[3]}-${slashMatch[2].padStart(2, '0')}-${slashMatch[1].padStart(2, '0')}`;
+    const day = slashMatch[1].padStart(2, '0');
+    const month = slashMatch[2].padStart(2, '0');
+    const year = slashMatch[3].length === 2 ? `20${slashMatch[3]}` : slashMatch[3];
+    return `${year}-${month}-${day}`;
   }
   const indoMatch = rawText.match(
-    /\b(\d{1,2})\s+(januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+(\d{4})\b/i
+    /\b(\d{1,2})\s+(januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+(\d{2,4})\b/i
   );
   if (indoMatch) {
-    const m = MONTH_MAP[indoMatch[2].toLowerCase()] || fallbackMonth || '01';
-    return `${indoMatch[3]}-${m}-${indoMatch[1].padStart(2, '0')}`;
+    const day = indoMatch[1].padStart(2, '0');
+    const month = MONTH_MAP[indoMatch[2].toLowerCase()] || fallbackMonth || '11';
+    const year = indoMatch[3].length === 2 ? `20${indoMatch[3]}` : indoMatch[3];
+    return `${year}-${month}-${day}`;
   }
   return '';
 }
 
-function extractDesaOrLokasi(line, daftarDesa = []) {
+function extractDesaOrLokasi(text, daftarDesa = []) {
   for (const desa of daftarDesa) {
     const clean = desa.trim();
-    if (clean && new RegExp(`\\b${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(line)) {
-      return clean;
+    if (clean && new RegExp(`\\b${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)) {
+      return clean.toLowerCase().startsWith('desa ') ? clean : `Desa ${clean}`;
     }
   }
-  const match = line.match(/\b(?:Desa|Kelurahan|Kecamatan|Balai Desa|Kantor Desa)\s+[A-Z][a-zA-Z0-9\s-]{1,30}/);
+  const lokasiField = text.match(/Lokasi\s*:\s*([^,\n]+?)(?=\s+(?:Deskripsi|Jenis Kegiatan|No\.|Tanggal)\b|$)/i);
+  if (lokasiField) {
+    const parts = lokasiField[1].split('/').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  const match = text.match(/\b(?:Desa|Kelurahan|Kecamatan|Balai Desa|Kantor Desa)\s+[A-Z][a-zA-Z0-9\s-]{1,30}/);
   return match ? match[0].trim() : '';
 }
 
-function extractJamKerja(line) {
-  const jamMatch = line.match(/\b(\d+(?:[.,]\d+)?)\s*(?:jam|jp|jpl)\b/i);
+function extractJamKerja(text) {
+  const jamMatch = text.match(/\b(\d+(?:[.,]\d+)?)\s*(?:jam|jp|jpl)\b/i);
   if (jamMatch) {
     const val = parseFloat(jamMatch[1].replace(',', '.'));
     if (!Number.isNaN(val) && val > 0 && val <= 24) return val;
@@ -105,12 +226,51 @@ function extractJamKerja(line) {
   return 8;
 }
 
+function splitDrpTextIntoChunks(rawJoinedText) {
+  const cleaned = rawJoinedText
+    .replace(/\s+/g, ' ')
+    .replace(/\b(?:Halaman|Page)\s+\d+(?:\s+dari\s+\d+)?\b/gi, ' ')
+    .trim();
+
+  // Pecah berdasarkan pola nomor urut diikuti tanggal (misal: "1 05/11/26" atau "2 03/11/26 08.00")
+  const itemMatches = [
+    ...cleaned.matchAll(
+      /(?:^|\s)(\d{1,2})\s+(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+(?:januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+\d{2,4})(?=\s|$)/gi
+    ),
+  ];
+
+  if (itemMatches.length >= 2) {
+    return itemMatches.map((m, idx) => {
+      const start = m.index + (m[0].startsWith(' ') ? 1 : 0);
+      const end = idx + 1 < itemMatches.length ? itemMatches[idx + 1].index : cleaned.length;
+      return cleaned.slice(start, end).trim();
+    });
+  }
+
+  // Fallback jika tidak berpola nomor + tanggal: pecah berdasarkan kemunculan tanggal
+  const dateMatches = [
+    ...cleaned.matchAll(
+      /(\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b\d{1,2}\s+(?:januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+\d{2,4}\b)/gi
+    ),
+  ];
+
+  if (dateMatches.length >= 2) {
+    return dateMatches.map((m, idx) => {
+      const start = m.index;
+      const end = idx + 1 < dateMatches.length ? dateMatches[idx + 1].index : cleaned.length;
+      return cleaned.slice(start, end).trim();
+    });
+  }
+
+  return cleaned ? [cleaned] : [];
+}
+
 async function parseDrpPdf(file, options = {}) {
-  const { fallbackYear = '2026', fallbackMonth = '12', daftarDesa = [] } = options;
+  const { fallbackYear = '2026', fallbackMonth = '11', daftarDesa = [] } = options;
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
-  const lines = [];
+  const allTextParts = [];
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
     const page = await pdf.getPage(pageNum);
     const textContent = await page.getTextContent();
@@ -125,69 +285,70 @@ async function parseDrpPdf(file, options = {}) {
     const sortedRows = Array.from(rowMap.entries())
       .sort((a, b) => b[0] - a[0])
       .map(([, items]) =>
-        items.sort((a, b) => a.x - b.x).map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim()
+        items
+          .sort((a, b) => a.x - b.x)
+          .map((it) => it.str)
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim()
       )
       .filter(Boolean);
-    lines.push(...sortedRows);
+    allTextParts.push(...sortedRows);
   }
 
-  const activities = [];
-  let current = null;
-  const datePattern =
-    /(\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b\d{1,2}\s+(?:januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+\d{4}\b)/i;
+  const joinedText = allTextParts.join(' ');
+  const chunks = splitDrpTextIntoChunks(joinedText);
 
-  for (const line of lines) {
-    if (/^(halaman|page)\s+\d+/i.test(line)) continue;
-    const detectedDate = normalizeDateToken(line, fallbackYear, fallbackMonth);
-    const hasDateMarker = datePattern.test(line);
+  const activities = chunks
+    .map((chunk, idx) => {
+      const detectedDate =
+        normalizeDateToken(chunk, fallbackYear, fallbackMonth) ||
+        `${fallbackYear}-${fallbackMonth}-01`;
+      const lokasi = extractDesaOrLokasi(chunk, daftarDesa);
+      const jamKerja = extractJamKerja(chunk);
 
-    if (detectedDate && (hasDateMarker || !current)) {
-      if (current) activities.push(current);
-      const cleanedUraian = line.replace(datePattern, '').replace(/^[\s\-–—:|/]+/, '').trim();
-      current = {
-        id: `${Date.now()}-${Math.random()}`,
+      // Bersihkan prefix nomor & tanggal serta potong bagian ringkasan header di awal jika ada
+      let uraian = chunk
+        .replace(/^\d{1,2}\s+/, '')
+        .replace(
+          /^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+(?:januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|agt|september|sep|sept|oktober|okt|november|nov|desember|des)\s+\d{2,4}/i,
+          ''
+        )
+        .replace(/\b\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}\b/g, '')
+        .replace(/\b\d+(?:[.,]\d+)?\s*Jam(?:,\s*\d+\s*Menit)?\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const isKunjungan = /\(?\s*Kunjungan Lapangan\s*\)?/i.test(chunk);
+
+      return {
+        id: `${Date.now()}-${idx}-${Math.random()}`,
         tanggal: detectedDate,
-        lokasi: extractDesaOrLokasi(line, daftarDesa),
-        uraian: cleanedUraian || line,
-        output: 'Dokumen / Catatan kegiatan DRP',
-        jamKerja: extractJamKerja(line),
+        lokasi: lokasi || '-',
+        uraian: uraian || chunk,
+        output: isKunjungan ? 'Kunjungan Lapangan terlaksana' : 'Aktivitas pendampingan tercatat',
+        jamKerja,
         sumber: 'DRP PDF',
       };
-    } else if (current) {
-      if (!current.lokasi) {
-        const loc = extractDesaOrLokasi(line, daftarDesa);
-        if (loc) current.lokasi = loc;
-      }
-      const parsedJam = extractJamKerja(line);
-      if (parsedJam !== 8) current.jamKerja = parsedJam;
-      if (line.length > 2 && !/^(no\.?|tanggal|uraian|lokasi|keterangan|status)$/i.test(line)) {
-        current.uraian = `${current.uraian} ${line}`.trim();
-      }
-    }
-  }
-  if (current) activities.push(current);
+    })
+    .filter((item) => item.uraian.length >= 6);
 
-  if (activities.length === 0 && lines.length > 0) {
-    lines.slice(0, 30).forEach((line, idx) => {
-      if (line.length >= 8) {
-        activities.push({
-          id: `${Date.now()}-${idx}`,
-          tanggal: `${fallbackYear}-${fallbackMonth}-01`,
-          lokasi: extractDesaOrLokasi(line, daftarDesa),
-          uraian: line,
-          output: 'Terekstrak dari DRP PDF',
-          jamKerja: extractJamKerja(line),
-          sumber: 'DRP PDF',
-        });
-      }
-    });
-  }
+  return {
+    activities,
+    rawText: joinedText,
+  };
+}
 
-  return activities;
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('input-data');
+  const [activeTab, setActiveTab] = useState('generator-a4');
   const [cloudStatus, setCloudStatus] = useState(supabase ? 'syncing' : 'offline');
 
   const [identitas, setIdentitas] = useState(() => {
@@ -205,6 +366,15 @@ export default function App() {
       return Array.isArray(saved?.activities) ? saved.activities : [];
     } catch {
       return [];
+    }
+  });
+
+  const [dokumen, setDokumen] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return saved?.dokumen ? { ...INITIAL_DOKUMEN, ...saved.dokumen } : INITIAL_DOKUMEN;
+    } catch {
+      return INITIAL_DOKUMEN;
     }
   });
 
@@ -256,6 +426,9 @@ export default function App() {
           if (data.identitas) setIdentitas({ ...INITIAL_IDENTITAS, ...data.identitas });
           if (Array.isArray(data.activities)) setActivities(data.activities);
           if (Array.isArray(data.rencana_kerja)) setRencanaKerja(data.rencana_kerja);
+          if (data.identitas?._dokumen) {
+            setDokumen({ ...INITIAL_DOKUMEN, ...data.identitas._dokumen });
+          }
         }
         setCloudStatus('online');
       } catch {
@@ -269,9 +442,12 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ identitas, activities, rencanaKerja }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ identitas, activities, dokumen, rencanaKerja })
+      );
     } catch {
-      // Abaikan
+      // Abaikan error kuota penyimpanan
     }
 
     if (!supabase) return;
@@ -279,7 +455,7 @@ export default function App() {
       try {
         const { error } = await supabase.from('laporan_pendamping').upsert({
           id: CLOUD_DOC_ID,
-          identitas,
+          identitas: { ...identitas, _dokumen: dokumen },
           activities,
           rencana_kerja: rencanaKerja,
           updated_at: new Date().toISOString(),
@@ -291,10 +467,18 @@ export default function App() {
     }, 800);
 
     return () => clearTimeout(timer);
-  }, [identitas, activities, rencanaKerja]);
+  }, [identitas, activities, dokumen, rencanaKerja]);
 
   const periode = `${BULAN_LABEL[identitas.bulan] || ''} ${identitas.tahun || ''}`.trim();
   const totalJam = activities.reduce((sum, item) => sum + (Number(item.jamKerja) || 0), 0);
+
+  const loadSampleNov2026 = () => {
+    setIdentitas(SAMPLE_NOV_2026.identitas);
+    setActivities(SAMPLE_NOV_2026.activities);
+    setDokumen(SAMPLE_NOV_2026.dokumen);
+    setRencanaKerja(SAMPLE_NOV_2026.rencanaKerja);
+    setActiveTab('generator-a4');
+  };
 
   const handlePdfUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -303,12 +487,38 @@ export default function App() {
     setPdfFileName(file.name);
     setPdfLoading(true);
     try {
-      const daftarDesa = (identitas.daftarDesaText || '').split(',').map((d) => d.trim()).filter(Boolean);
-      const parsed = await parseDrpPdf(file, {
+      const daftarDesa = (identitas.daftarDesaText || '')
+        .split(',')
+        .map((d) => d.trim())
+        .filter(Boolean);
+      const { activities: parsed, rawText } = await parseDrpPdf(file, {
         fallbackYear: identitas.tahun || '2026',
-        fallbackMonth: identitas.bulan || '12',
+        fallbackMonth: identitas.bulan || '11',
         daftarDesa,
       });
+
+      // Deteksi otomatis identitas dasar jika masih kosong
+      const namaMatch = rawText.match(/Nama\s*:\s*([A-Z0-9.,\s]+?)(?=\s+(?:Provinsi|NIK|Kabupaten|Posisi|Kecamatan|Jabatan|Desa)\b)/i);
+      const kecMatch = rawText.match(/Kecamatan\s*:\s*([A-Z\s-]+?)(?=\s+(?:Jabatan|Desa|Kabupaten|Provinsi)\b)/i);
+      const kabMatch = rawText.match(/Kabupaten\/Kota\s*:\s*([A-Z\s-]+?)(?=\s+(?:Posisi|Kecamatan|Jabatan|Desa)\b)/i);
+      const provMatch = rawText.match(/Provinsi\s*:\s*([A-Z\s-]+?)(?=\s+(?:NIK|Kabupaten|Kecamatan|Nama)\b)/i);
+
+      setIdentitas((prev) => ({
+        ...prev,
+        nama: prev.nama || (namaMatch ? namaMatch[1].trim() : ''),
+        kecamatan: prev.kecamatan || (kecMatch ? kecMatch[1].trim() : ''),
+        kabupaten: prev.kabupaten || (kabMatch ? kabMatch[1].trim() : ''),
+        provinsi: prev.provinsi || (provMatch ? provMatch[1].trim() : ''),
+      }));
+
+      if (parsed.length > 0 && !dokumen.hasilKunjungan.trim()) {
+        const ringkasan = parsed
+          .slice(0, 6)
+          .map((it) => `Kegiatan tanggal ${it.tanggal} di ${it.lokasi}: ${it.uraian}.`)
+          .join('\n\n');
+        setDokumen((prev) => ({ ...prev, hasilKunjungan: ringkasan }));
+      }
+
       setPdfPreview(parsed);
       if (parsed.length === 0) {
         setPdfError('Teks kegiatan tidak terdeteksi otomatis. Pastikan PDF DRP bukan hasil scan gambar.');
@@ -327,7 +537,7 @@ export default function App() {
     } else {
       setActivities((prev) => [...prev, ...pdfPreview]);
     }
-    setActiveTab('kunjungan');
+    setActiveTab('generator-a4');
   };
 
   const handleAddActivity = (e) => {
@@ -337,8 +547,8 @@ export default function App() {
       ...prev,
       {
         id: `${Date.now()}-${Math.random()}`,
-        tanggal: newActivity.tanggal || `${identitas.tahun || '2026'}-${identitas.bulan || '12'}-01`,
-        lokasi: newActivity.lokasi.trim(),
+        tanggal: newActivity.tanggal || `${identitas.tahun || '2026'}-${identitas.bulan || '11'}-01`,
+        lokasi: newActivity.lokasi.trim() || '-',
         uraian: newActivity.uraian.trim(),
         output: newActivity.output.trim() || 'Terlaksana sesuai rencana',
         jamKerja: Number(newActivity.jamKerja) || 8,
@@ -356,7 +566,7 @@ export default function App() {
       {
         id: `${Date.now()}-${Math.random()}`,
         mingguKe: newPlan.mingguKe,
-        lokasi: newPlan.lokasi.trim(),
+        lokasi: newPlan.lokasi.trim() || '-',
         agenda: newPlan.agenda.trim(),
         targetOutput: newPlan.targetOutput.trim() || 'Terlaksana',
       },
@@ -364,30 +574,158 @@ export default function App() {
     setNewPlan({ mingguKe: 'Minggu 1', lokasi: '', agenda: '', targetOutput: '' });
   };
 
+  const handleDownloadWord = () => {
+    const hasilParagraphs = (dokumen.hasilKunjungan || '')
+      .split(/\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p style="margin:0 0 8pt 0;text-align:justify;">${escapeHtml(p)}</p>`)
+      .join('');
+
+    const tindakLanjutItems = (dokumen.tindakLanjut || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => `<li style="margin-bottom:4pt;">${escapeHtml(l)}</li>`)
+      .join('');
+
+    const rekomendasiItems = (dokumen.rekomendasi || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => `<li style="margin-bottom:4pt;">${escapeHtml(l)}</li>`)
+      .join('');
+
+    const rowsHtml = activities
+      .map(
+        (a, i) => `
+        <tr>
+          <td style="border:1px solid #1e293b;padding:5pt;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #1e293b;padding:5pt;">${escapeHtml(a.tanggal)}</td>
+          <td style="border:1px solid #1e293b;padding:5pt;">${escapeHtml(a.lokasi)}</td>
+          <td style="border:1px solid #1e293b;padding:5pt;">${escapeHtml(a.uraian)}</td>
+          <td style="border:1px solid #1e293b;padding:5pt;text-align:center;">${escapeHtml(a.jamKerja)} jam</td>
+        </tr>`
+      )
+      .join('');
+
+    const htmlDoc = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>Laporan Kunjungan Lapangan TPP</title>
+<style>
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #0f172a; line-height: 1.45; }
+  h1 { font-size: 14pt; text-align: center; margin: 0 0 4pt 0; text-transform: uppercase; }
+  h2 { font-size: 11.5pt; margin: 12pt 0 6pt 0; border-bottom: 1px solid #94a3b8; padding-bottom: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6pt; font-size: 10pt; }
+  th { background: #e0f2fe; border: 1px solid #1e293b; padding: 5pt; }
+</style>
+</head>
+<body>
+  <h1>Laporan Kunjungan Lapangan Pendamping Desa (TPP)</h1>
+  <p style="text-align:center;margin:0 0 12pt 0;">Periode: <strong>${escapeHtml(periode || '-')}</strong> • Kecamatan <strong>${escapeHtml(identitas.kecamatan || '-')}</strong>, Kab. <strong>${escapeHtml(identitas.kabupaten || '-')}</strong></p>
+  <p><strong>Nama:</strong> ${escapeHtml(identitas.nama || '-')}  |  <strong>Jabatan:</strong> ${escapeHtml(identitas.jabatan || '-')}</p>
+
+  <h2>A. Rekapitulasi Aktivitas & Kunjungan Lapangan</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:32pt;">No</th>
+        <th style="width:70pt;">Tanggal</th>
+        <th style="width:90pt;">Lokasi</th>
+        <th>Uraian Kegiatan</th>
+        <th style="width:52pt;">Durasi</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml || '<tr><td colspan="5" style="border:1px solid #1e293b;padding:8pt;text-align:center;">Belum ada data kegiatan.</td></tr>'}
+    </tbody>
+  </table>
+
+  <h2>B. Hasil Kunjungan Lapangan</h2>
+  ${hasilParagraphs || '<p>-</p>'}
+
+  <h2>C. Langkah Tindak Lanjut Penanganan Masalah</h2>
+  ${tindakLanjutItems ? `<ul>${tindakLanjutItems}</ul>` : '<p>-</p>'}
+
+  <h2>D. Rekomendasi</h2>
+  ${rekomendasiItems ? `<ul>${rekomendasiItems}</ul>` : '<p>-</p>'}
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const slugPeriode = (periode || 'Laporan').replace(/\s+/g, '_');
+    link.href = url;
+    link.download = `Laporan_Kunjungan_Lapangan_TPP_${slugPeriode}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const handleResetAll = () => {
     if (!window.confirm('Kosongkan semua identitas, kegiatan, dan rencana kerja?')) return;
     setIdentitas(INITIAL_IDENTITAS);
     setActivities([]);
+    setDokumen(INITIAL_DOKUMEN);
     setRencanaKerja([]);
     localStorage.removeItem(STORAGE_KEY);
   };
 
+  const hasilParagraphsList = (dokumen.hasilKunjungan || '')
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const tindakLanjutList = (dokumen.tindakLanjut || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const rekomendasiList = (dokumen.rekomendasi || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
   return (
     <div className="min-h-screen bg-sky-50 text-slate-800">
       <header className="no-print bg-sky-500 text-white shadow-sm border-b border-sky-600">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-wider text-sky-100 font-medium">
-              Sistem Administrasi Pendamping Desa
+              Generator Laporan Kunjungan Lapangan & Administrasi TPP
             </p>
-            <h1 className="text-xl font-bold">Laporan Bulanan Otomatis Pendamping Desa</h1>
+            <h1 className="text-lg sm:text-xl font-bold">
+              Laporan Bulanan Otomatis Pendamping Desa
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={loadSampleNov2026}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-100 hover:bg-white text-sky-950 text-xs font-semibold px-3 py-1.5 shadow-sm transition"
+            >
+              <Database className="w-3.5 h-3.5 text-sky-600" /> Muat Contoh Data (Nov 2026)
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadWord}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 border border-sky-400/50 text-white text-xs font-semibold px-3 py-1.5 transition"
+            >
+              <Download className="w-3.5 h-3.5" /> Unduh Word (.doc)
+            </button>
+
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
                 cloudStatus === 'online'
-                  ? 'bg-emerald-500/20 text-white border border-emerald-200/40'
+                  ? 'bg-emerald-500/25 text-white border border-emerald-200/40'
                   : 'bg-sky-600 text-sky-100 border border-sky-400/40'
               }`}
             >
@@ -421,10 +759,10 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition ${
                   isActive
                     ? 'bg-white text-sky-900 shadow-sm'
-                    : 'bg-sky-600/75 text-sky-50 hover:bg-sky-600'
+                    : 'bg-sky-600/80 text-sky-50 hover:bg-sky-600'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -436,6 +774,296 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6">
+        {activeTab === 'generator-a4' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="no-print lg:col-span-5 space-y-4">
+              <div className="bg-white border border-sky-200 rounded-xl p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-sky-100 pb-2">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-sky-950">
+                    A. Identitas & Sumber PDF DRP
+                  </h2>
+                  <label className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium px-3 py-1.5 cursor-pointer transition">
+                    <FileUp className="w-3.5 h-3.5" /> Unggah PDF DRP
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={handlePdfUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {pdfLoading && (
+                  <p className="text-xs text-sky-700 font-medium">Mengekstrak data PDF DRP...</p>
+                )}
+                {pdfError && (
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                    {pdfError}
+                  </p>
+                )}
+                {pdfPreview.length > 0 && (
+                  <div className="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-lg p-2.5 text-xs">
+                    <span className="font-medium text-sky-900">
+                      {pdfPreview.length} item terdeteksi dari {pdfFileName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => applyPdfData('replace')}
+                      className="rounded bg-sky-500 hover:bg-sky-600 text-white font-semibold px-2.5 py-1"
+                    >
+                      Terapkan ke Laporan
+                    </button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Nama</label>
+                    <input
+                      type="text"
+                      value={identitas.nama}
+                      onChange={(e) => setIdentitas({ ...identitas, nama: e.target.value })}
+                      placeholder="Nama Pendamping"
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Jabatan</label>
+                    <input
+                      type="text"
+                      value={identitas.jabatan}
+                      onChange={(e) => setIdentitas({ ...identitas, jabatan: e.target.value })}
+                      placeholder="Pendamping Desa"
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Kecamatan</label>
+                    <input
+                      type="text"
+                      value={identitas.kecamatan}
+                      onChange={(e) => setIdentitas({ ...identitas, kecamatan: e.target.value })}
+                      placeholder="Kecamatan"
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Kabupaten</label>
+                    <input
+                      type="text"
+                      value={identitas.kabupaten}
+                      onChange={(e) => setIdentitas({ ...identitas, kabupaten: e.target.value })}
+                      placeholder="Kabupaten"
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Bulan</label>
+                    <select
+                      value={identitas.bulan}
+                      onChange={(e) => setIdentitas({ ...identitas, bulan: e.target.value })}
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    >
+                      {Object.entries(BULAN_LABEL).map(([val, label]) => (
+                        <option key={val} value={val}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-sky-900 mb-1">Tahun</label>
+                    <input
+                      type="text"
+                      value={identitas.tahun}
+                      onChange={(e) => setIdentitas({ ...identitas, tahun: e.target.value })}
+                      placeholder="2026"
+                      className="w-full rounded-lg border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-sky-200 rounded-xl p-4 shadow-sm space-y-2">
+                <label className="block text-xs font-bold uppercase tracking-wide text-sky-950">
+                  B. Hasil Kunjungan Lapangan
+                </label>
+                <p className="text-[11px] text-slate-500">
+                  Pisahkan setiap paragraf dengan baris kosong (Enter 2x):
+                </p>
+                <textarea
+                  rows={5}
+                  value={dokumen.hasilKunjungan}
+                  onChange={(e) => setDokumen({ ...dokumen, hasilKunjungan: e.target.value })}
+                  placeholder="Tuliskan ringkasan hasil kunjungan lapangan..."
+                  className="w-full rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 text-xs leading-relaxed focus:border-sky-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="bg-white border border-sky-200 rounded-xl p-4 shadow-sm space-y-2">
+                <label className="block text-xs font-bold uppercase tracking-wide text-sky-950">
+                  C. Langkah Tindak Lanjut Penanganan Masalah
+                </label>
+                <p className="text-[11px] text-slate-500">1 baris = 1 poin tindak lanjut:</p>
+                <textarea
+                  rows={4}
+                  value={dokumen.tindakLanjut}
+                  onChange={(e) => setDokumen({ ...dokumen, tindakLanjut: e.target.value })}
+                  placeholder="Tuliskan poin tindak lanjut per baris..."
+                  className="w-full rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 text-xs leading-relaxed focus:border-sky-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="bg-white border border-sky-200 rounded-xl p-4 shadow-sm space-y-2">
+                <label className="block text-xs font-bold uppercase tracking-wide text-sky-950">
+                  D. Rekomendasi
+                </label>
+                <p className="text-[11px] text-slate-500">1 baris = 1 poin rekomendasi:</p>
+                <textarea
+                  rows={4}
+                  value={dokumen.rekomendasi}
+                  onChange={(e) => setDokumen({ ...dokumen, rekomendasi: e.target.value })}
+                  placeholder="Tuliskan poin rekomendasi per baris..."
+                  className="w-full rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 text-xs leading-relaxed focus:border-sky-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="no-print flex flex-wrap items-center justify-between gap-2 bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-2.5 mb-3">
+                <span className="text-xs font-bold uppercase tracking-wide text-sky-950">
+                  Pratinjau Dokumen Standar A4
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadWord}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium px-3 py-1.5 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Simpan sebagai .doc
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium px-3 py-1.5 transition"
+                  >
+                    <Printer className="w-3.5 h-3.5" /> Cetak A4
+                  </button>
+                </div>
+              </div>
+
+              <div className="print-sheet bg-white border border-sky-200 rounded-xl p-7 sm:p-9 font-serif text-slate-900 shadow-sm space-y-5">
+                <div className="text-center border-b-2 border-slate-800 pb-3">
+                  <h2 className="text-base sm:text-lg font-bold uppercase">
+                    Laporan Kunjungan Lapangan Pendamping Desa
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
+                    Periode: <strong>{periode || '....................'}</strong> • Kecamatan{' '}
+                    <strong>{identitas.kecamatan || '....................'}</strong>, Kab.{' '}
+                    <strong>{identitas.kabupaten || '....................'}</strong>
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs bg-sky-50/60 border border-sky-100 rounded-lg p-3">
+                  <div>
+                    <strong>Nama:</strong> {identitas.nama || '................................'}
+                  </div>
+                  <div>
+                    <strong>Jabatan:</strong> {identitas.jabatan || '................................'}
+                  </div>
+                  <div>
+                    <strong>Jumlah Kegiatan:</strong> {activities.length} kegiatan
+                  </div>
+                  <div>
+                    <strong>Total Jam Kerja:</strong> {totalJam} jam
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold uppercase border-b border-slate-300 pb-1 mb-2">
+                    A. Rekapitulasi Aktivitas & Kunjungan Lapangan
+                  </h3>
+                  <table className="w-full border-collapse border border-slate-800 text-xs">
+                    <thead>
+                      <tr className="bg-sky-50">
+                        <th className="border border-slate-800 p-1.5 w-9">No</th>
+                        <th className="border border-slate-800 p-1.5 w-24">Tanggal</th>
+                        <th className="border border-slate-800 p-1.5 w-32">Lokasi</th>
+                        <th className="border border-slate-800 p-1.5">Uraian Kegiatan</th>
+                        <th className="border border-slate-800 p-1.5 w-16 text-center">Jam</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activities.length === 0 ? (
+                        <tr>
+                          <td colSpan="5" className="border border-slate-800 p-3 text-center text-slate-500">
+                            Klik “Muat Contoh Data (Nov 2026)” atau unggah PDF DRP untuk mengisi tabel.
+                          </td>
+                        </tr>
+                      ) : (
+                        activities.map((act, idx) => (
+                          <tr key={act.id}>
+                            <td className="border border-slate-800 p-1.5 text-center">{idx + 1}</td>
+                            <td className="border border-slate-800 p-1.5 whitespace-nowrap">{act.tanggal}</td>
+                            <td className="border border-slate-800 p-1.5">{act.lokasi}</td>
+                            <td className="border border-slate-800 p-1.5">{act.uraian}</td>
+                            <td className="border border-slate-800 p-1.5 text-center">{act.jamKerja}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold uppercase border-b border-slate-300 pb-1 mb-2">
+                    B. Hasil Kunjungan Lapangan
+                  </h3>
+                  {hasilParagraphsList.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic">Belum ada uraian hasil kunjungan lapangan.</p>
+                  ) : (
+                    <div className="space-y-2.5 text-xs sm:text-sm leading-relaxed text-justify">
+                      {hasilParagraphsList.map((para, idx) => (
+                        <p key={idx}>{para}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold uppercase border-b border-slate-300 pb-1 mb-2">
+                    C. Langkah Tindak Lanjut Penanganan Masalah
+                  </h3>
+                  {tindakLanjutList.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic">Belum ada langkah tindak lanjut.</p>
+                  ) : (
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                      {tindakLanjutList.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold uppercase border-b border-slate-300 pb-1 mb-2">
+                    D. Rekomendasi
+                  </h3>
+                  {rekomendasiList.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic">Belum ada rekomendasi.</p>
+                  ) : (
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                      {rekomendasiList.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'input-data' && (
           <div className="space-y-6">
             <div className="bg-white border border-sky-200 rounded-xl p-5 shadow-sm">
@@ -473,7 +1101,9 @@ export default function App() {
                     className="w-full rounded-lg border border-sky-200 bg-sky-50/50 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none"
                   >
                     {Object.entries(BULAN_LABEL).map(([val, label]) => (
-                      <option key={val} value={val}>{label}</option>
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -685,7 +1315,7 @@ export default function App() {
               </h2>
             </div>
             <p className="text-sm text-slate-600 mb-5">
-              Unggah file PDF hasil unduhan <strong>Laporan Harian TPP dari DRP</strong> untuk mengekstrak tanggal, desa/lokasi, dan uraian kegiatan secara otomatis.
+              Unggah file PDF hasil unduhan <strong>Laporan Harian TPP dari DRP</strong> untuk mengekstrak tanggal, desa/lokasi, dan uraian kegiatan per item secara otomatis.
             </p>
 
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100/60 rounded-xl p-8 cursor-pointer transition">
@@ -776,10 +1406,18 @@ export default function App() {
                 <p className="text-sm">Periode: {periode || '.............................'}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm mb-5">
-                <div><strong>Nama:</strong> {identitas.nama || '.................................'}</div>
-                <div><strong>Kecamatan:</strong> {identitas.kecamatan || '.................................'}</div>
-                <div><strong>Jabatan:</strong> {identitas.jabatan || '.................................'}</div>
-                <div><strong>Kabupaten:</strong> {identitas.kabupaten || '.................................'}</div>
+                <div>
+                  <strong>Nama:</strong> {identitas.nama || '.................................'}
+                </div>
+                <div>
+                  <strong>Kecamatan:</strong> {identitas.kecamatan || '.................................'}
+                </div>
+                <div>
+                  <strong>Jabatan:</strong> {identitas.jabatan || '.................................'}
+                </div>
+                <div>
+                  <strong>Kabupaten:</strong> {identitas.kabupaten || '.................................'}
+                </div>
               </div>
               <table className="w-full border-collapse border border-slate-800 text-xs">
                 <thead>
@@ -794,7 +1432,9 @@ export default function App() {
                 <tbody>
                   {activities.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada data kunjungan lapangan.</td>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">
+                        Belum ada data kunjungan lapangan.
+                      </td>
                     </tr>
                   ) : (
                     activities.map((act, idx) => (
@@ -827,9 +1467,12 @@ export default function App() {
             </div>
             <div className="print-sheet bg-white border-2 border-sky-300 rounded-xl p-10 font-serif text-slate-900 shadow-sm min-h-[520px] flex flex-col justify-between text-center">
               <div className="border-b border-sky-200 pb-4">
-                <p className="text-sm font-bold tracking-wide uppercase text-sky-900">Laporan Bulanan Pendamping Desa</p>
+                <p className="text-sm font-bold tracking-wide uppercase text-sky-900">
+                  Laporan Bulanan Pendamping Desa
+                </p>
                 <p className="text-xs uppercase mt-1">
-                  Kecamatan {identitas.kecamatan || '...........................'} • Kabupaten {identitas.kabupaten || '...........................'}
+                  Kecamatan {identitas.kecamatan || '...........................'} • Kabupaten{' '}
+                  {identitas.kabupaten || '...........................'}
                 </p>
               </div>
               <div className="my-8 space-y-3">
@@ -839,11 +1482,15 @@ export default function App() {
                 <h2 className="text-2xl font-bold uppercase leading-snug">
                   Rekapitulasi Kinerja, Kunjungan Lapangan, LWK & Rencana Kerja Bulanan
                 </h2>
-                <p className="text-sm text-slate-700">Provinsi {identitas.provinsi || '...........................'}</p>
+                <p className="text-sm text-slate-700">
+                  Provinsi {identitas.provinsi || '...........................'}
+                </p>
               </div>
               <div className="border-t border-sky-200 pt-6 text-sm space-y-1">
                 <p className="text-xs uppercase text-slate-600">Disusun Oleh:</p>
-                <p className="text-base font-bold underline">{identitas.nama || '........................................'}</p>
+                <p className="text-base font-bold underline">
+                  {identitas.nama || '........................................'}
+                </p>
                 <p>{identitas.jabatan || '........................................'}</p>
                 {identitas.nomorId && <p className="text-xs">ID / NIP: {identitas.nomorId}</p>}
               </div>
@@ -868,7 +1515,11 @@ export default function App() {
                 Bukti Pengesahan Kunjungan Lapangan
               </h2>
               <p className="text-sm mb-4 leading-relaxed">
-                Menerangkan bahwa pelaksana tugas <strong>{identitas.nama || '...........................'}</strong> ({identitas.jabatan || '...........................'}) telah melaksanakan kunjungan lapangan sebanyak <strong>{activities.length}</strong> kegiatan pada periode <strong>{periode || '...........................'}</strong> di wilayah Kecamatan <strong>{identitas.kecamatan || '...........................'}</strong>.
+                Menerangkan bahwa pelaksana tugas <strong>{identitas.nama || '...........................'}</strong> (
+                {identitas.jabatan || '...........................'}) telah melaksanakan kunjungan lapangan sebanyak{' '}
+                <strong>{activities.length}</strong> kegiatan pada periode{' '}
+                <strong>{periode || '...........................'}</strong> di wilayah Kecamatan{' '}
+                <strong>{identitas.kecamatan || '...........................'}</strong>.
               </p>
               <table className="w-full border-collapse border border-slate-800 text-xs mb-8">
                 <thead>
@@ -883,7 +1534,9 @@ export default function App() {
                 <tbody>
                   {activities.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada data kunjungan untuk disahkan.</td>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">
+                        Belum ada data kunjungan untuk disahkan.
+                      </td>
                     </tr>
                   ) : (
                     activities.map((act, idx) => (
@@ -902,12 +1555,18 @@ export default function App() {
                 <div>
                   <p>Mengetahui / Mengesahkan,</p>
                   <p className="mb-16">{identitas.namaPengesah || 'Pejabat / Pihak Pengesah'}</p>
-                  <p className="font-bold underline">{identitas.namaPengesah || '........................................'}</p>
+                  <p className="font-bold underline">
+                    {identitas.namaPengesah || '........................................'}
+                  </p>
                 </div>
                 <div>
-                  <p>{identitas.kecamatan || '.....................'}, {periode || '.....................'}</p>
+                  <p>
+                    {identitas.kecamatan || '.....................'}, {periode || '.....................'}
+                  </p>
                   <p className="mb-16">Pelaksana,</p>
-                  <p className="font-bold underline">{identitas.nama || '........................................'}</p>
+                  <p className="font-bold underline">
+                    {identitas.nama || '........................................'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -929,7 +1588,10 @@ export default function App() {
             <div className="print-sheet bg-white border border-sky-200 rounded-xl p-8 font-serif text-slate-900 shadow-sm">
               <div className="text-center border-b-2 border-slate-800 pb-3 mb-5">
                 <h2 className="text-lg font-bold uppercase">Rencana Kerja Bulan Selanjutnya</h2>
-                <p className="text-sm">{identitas.nama || '...........................'} • {identitas.kecamatan || '...........................'}</p>
+                <p className="text-sm">
+                  {identitas.nama || '...........................'} •{' '}
+                  {identitas.kecamatan || '...........................'}
+                </p>
               </div>
               <table className="w-full border-collapse border border-slate-800 text-xs">
                 <thead>
@@ -944,7 +1606,9 @@ export default function App() {
                 <tbody>
                   {rencanaKerja.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada rencana kerja. Tambahkan di tab Input Data.</td>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">
+                        Belum ada rencana kerja. Tambahkan di tab Input Data.
+                      </td>
                     </tr>
                   ) : (
                     rencanaKerja.map((plan, idx) => (
@@ -981,10 +1645,18 @@ export default function App() {
                 <p className="text-sm">Periode: {periode || '.............................'}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm mb-4">
-                <div><strong>Nama Individu:</strong> {identitas.nama || '.................................'}</div>
-                <div><strong>ID / NIP:</strong> {identitas.nomorId || '.................................'}</div>
-                <div><strong>Jabatan:</strong> {identitas.jabatan || '.................................'}</div>
-                <div><strong>Total Jam Kerja:</strong> {totalJam} Jam</div>
+                <div>
+                  <strong>Nama Individu:</strong> {identitas.nama || '.................................'}
+                </div>
+                <div>
+                  <strong>ID / NIP:</strong> {identitas.nomorId || '.................................'}
+                </div>
+                <div>
+                  <strong>Jabatan:</strong> {identitas.jabatan || '.................................'}
+                </div>
+                <div>
+                  <strong>Total Jam Kerja:</strong> {totalJam} Jam
+                </div>
               </div>
               <table className="w-full border-collapse border border-slate-800 text-xs">
                 <thead>
@@ -999,7 +1671,9 @@ export default function App() {
                 <tbody>
                   {activities.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada catatan Lembar Waktu Kerja.</td>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">
+                        Belum ada catatan Lembar Waktu Kerja.
+                      </td>
                     </tr>
                   ) : (
                     activities.map((act, idx) => (
@@ -1015,7 +1689,9 @@ export default function App() {
                 </tbody>
                 <tfoot>
                   <tr className="bg-sky-50 font-bold">
-                    <td colSpan="4" className="border border-slate-800 p-2 text-right">Total Jam Kerja Bulanan</td>
+                    <td colSpan="4" className="border border-slate-800 p-2 text-right">
+                      Total Jam Kerja Bulanan
+                    </td>
                     <td className="border border-slate-800 p-2 text-center">{totalJam} Jam</td>
                   </tr>
                 </tfoot>
