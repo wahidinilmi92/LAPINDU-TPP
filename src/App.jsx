@@ -509,4 +509,521 @@ export default function App() {
                     value={identitas.daftarDesaText}
                     onChange={(e) => setIdentitas((prev) => ({ ...prev, daftarDesaText: e.target.value }))}
                     placeholder="Contoh: Desa A, Desa B, Desa C"
-                    className="w-full rounded-lg border border-sky-
+                    className="w-full rounded-lg border border-sky-200 bg-sky-50/50 px-3 py-2 text-sm text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border border-sky-200 rounded-xl p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-4 pb-2 border-b border-sky-100">
+                <Calendar className="w-5 h-5 text-sky-600" />
+                <h2 className="text-lg font-semibold text-sky-950">Input Kegiatan / Kunjungan Lapangan</h2>
+              </div>
+
+              <form onSubmit={handleAddActivity} className="grid grid-cols-1 md:grid-cols-6 gap-3 mb-4">
+                <input
+                  type="date"
+                  value={newActivity.tanggal}
+                  onChange={(e) => setNewActivity({ ...newActivity, tanggal: e.target.value })}
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={newActivity.lokasi}
+                  onChange={(e) => setNewActivity({ ...newActivity, lokasi: e.target.value })}
+                  placeholder="Lokasi / Desa"
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={newActivity.uraian}
+                  onChange={(e) => setNewActivity({ ...newActivity, uraian: e.target.value })}
+                  placeholder="Uraian kegiatan..."
+                  className="md:col-span-2 rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max="24"
+                  step="0.5"
+                  value={newActivity.jamKerja}
+                  onChange={(e) => setNewActivity({ ...newActivity, jamKerja: e.target.value })}
+                  placeholder="Jam"
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium px-4 py-2 text-sm transition"
+                >
+                  <Plus className="w-4 h-4" /> Tambah
+                </button>
+              </form>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-sky-100/80 text-sky-950 border-b border-sky-200">
+                      <th className="py-2 px-3">Tanggal</th>
+                      <th className="py-2 px-3">Lokasi / Desa</th>
+                      <th className="py-2 px-3">Uraian Kegiatan</th>
+                      <th className="py-2 px-3">Jam</th>
+                      <th className="py-2 px-3">Sumber</th>
+                      <th className="py-2 px-3 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activities.length === 0 ? (
+                      <tr>
+                        <td colSpan="6" className="py-6 text-center text-slate-500">
+                          Belum ada data kegiatan. Unggah PDF DRP di tab 1 atau tambah manual di atas.
+                        </td>
+                      </tr>
+                    ) : (
+                      activities.map((item) => (
+                        <tr key={item.id} className="border-b border-sky-100 hover:bg-sky-50/60">
+                          <td className="py-2 px-3 whitespace-nowrap">{item.tanggal}</td>
+                          <td className="py-2 px-3">{item.lokasi || '-'}</td>
+                          <td className="py-2 px-3">{item.uraian}</td>
+                          <td className="py-2 px-3">{item.jamKerja} jam</td>
+                          <td className="py-2 px-3">
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-sky-100 text-sky-800">
+                              {item.sumber}
+                            </span>
+                          </td>
+                          <td className="py-2 px-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() => setActivities((prev) => prev.filter((a) => a.id !== item.id))}
+                              className="text-rose-600 hover:text-rose-800 p-1"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-white border border-sky-200 rounded-xl p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-4 pb-2 border-b border-sky-100">
+                <ClipboardList className="w-5 h-5 text-sky-600" />
+                <h2 className="text-lg font-semibold text-sky-950">Input Rencana Kerja Bulan Selanjutnya</h2>
+              </div>
+
+              <form onSubmit={handleAddPlan} className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+                <select
+                  value={newPlan.mingguKe}
+                  onChange={(e) => setNewPlan({ ...newPlan, mingguKe: e.target.value })}
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                >
+                  <option value="Minggu 1">Minggu 1</option>
+                  <option value="Minggu 2">Minggu 2</option>
+                  <option value="Minggu 3">Minggu 3</option>
+                  <option value="Minggu 4">Minggu 4</option>
+                </select>
+                <input
+                  type="text"
+                  value={newPlan.lokasi}
+                  onChange={(e) => setNewPlan({ ...newPlan, lokasi: e.target.value })}
+                  placeholder="Desa / Sasaran"
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={newPlan.agenda}
+                  onChange={(e) => setNewPlan({ ...newPlan, agenda: e.target.value })}
+                  placeholder="Agenda rencana kerja..."
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={newPlan.targetOutput}
+                  onChange={(e) => setNewPlan({ ...newPlan, targetOutput: e.target.value })}
+                  placeholder="Target output"
+                  className="rounded-lg border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium px-4 py-2 text-sm transition"
+                >
+                  <Plus className="w-4 h-4" /> Tambah Rencana
+                </button>
+              </form>
+
+              <ul className="divide-y divide-sky-100 text-sm">
+                {rencanaKerja.map((plan) => (
+                  <li key={plan.id} className="py-2 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="font-semibold text-sky-900">{plan.mingguKe}</span> •{' '}
+                      <span className="text-sky-700">{plan.lokasi || '-'}</span>: {plan.agenda}{' '}
+                      <span className="text-slate-500">({plan.targetOutput})</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRencanaKerja((prev) => prev.filter((p) => p.id !== plan.id))}
+                      className="text-rose-600 hover:text-rose-800 p-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'generate-pdf' && (
+          <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-sm">
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="w-5 h-5 text-sky-600" />
+              <h2 className="text-lg font-semibold text-sky-950">
+                Generate Laporan dari PDF (Daily Report / DRP TPP)
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600 mb-5">
+              Unggah file PDF hasil unduhan <strong>Laporan Harian TPP dari DRP</strong> untuk mengekstrak tanggal, desa/lokasi, dan uraian kegiatan secara otomatis.
+            </p>
+
+            <label className="flex flex-col items-center justify-center border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100/60 rounded-xl p-8 cursor-pointer transition">
+              <FileUp className="w-10 h-10 text-sky-500 mb-2" />
+              <span className="text-sm font-medium text-sky-900">
+                {pdfFileName ? `File terpilih: ${pdfFileName}` : 'Klik untuk memilih file PDF Laporan Harian DRP'}
+              </span>
+              <span className="text-xs text-sky-700 mt-1">Format: .pdf (berbasis teks dari DRP)</span>
+              <input type="file" accept="application/pdf" onChange={handlePdfUpload} className="hidden" />
+            </label>
+
+            {pdfLoading && <p className="mt-4 text-sm text-sky-700 font-medium">Memproses file PDF DRP...</p>}
+
+            {pdfError && (
+              <div className="mt-4 flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{pdfError}</span>
+              </div>
+            )}
+
+            {pdfPreview.length > 0 && (
+              <div className="mt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-sky-900">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Ditemukan {pdfPreview.length} baris kegiatan</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => applyPdfData('append')}
+                      className="rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+                    >
+                      Gabungkan ke Laporan ({activities.length} data saat ini)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPdfData('replace')}
+                      className="rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-sm font-medium px-4 py-2 transition"
+                    >
+                      Ganti Semua Data
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto border border-sky-200 rounded-lg">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="bg-sky-100 text-sky-950 border-b border-sky-200">
+                        <th className="py-2 px-3">Tanggal</th>
+                        <th className="py-2 px-3">Lokasi</th>
+                        <th className="py-2 px-3">Uraian Kegiatan</th>
+                        <th className="py-2 px-3">Jam</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pdfPreview.map((row) => (
+                        <tr key={row.id} className="border-b border-sky-100">
+                          <td className="py-2 px-3 whitespace-nowrap">{row.tanggal}</td>
+                          <td className="py-2 px-3">{row.lokasi || '-'}</td>
+                          <td className="py-2 px-3">{row.uraian}</td>
+                          <td className="py-2 px-3">{row.jamKerja} jam</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'kunjungan' && (
+          <div>
+            <div className="no-print flex items-center justify-between bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-3 mb-4">
+              <span className="text-sm font-semibold text-sky-950">Laporan Kunjungan Lapangan</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak Dokumen
+              </button>
+            </div>
+            <div className="print-sheet bg-white border border-sky-200 rounded-xl p-8 font-serif text-slate-900 shadow-sm">
+              <div className="text-center border-b-2 border-slate-800 pb-3 mb-5">
+                <h2 className="text-lg font-bold uppercase">Laporan Kunjungan Lapangan Pendamping Desa</h2>
+                <p className="text-sm">Periode: {periode || '.............................'}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-sm mb-5">
+                <div><strong>Nama:</strong> {identitas.nama || '.................................'}</div>
+                <div><strong>Kecamatan:</strong> {identitas.kecamatan || '.................................'}</div>
+                <div><strong>Jabatan:</strong> {identitas.jabatan || '.................................'}</div>
+                <div><strong>Kabupaten:</strong> {identitas.kabupaten || '.................................'}</div>
+              </div>
+              <table className="w-full border-collapse border border-slate-800 text-xs">
+                <thead>
+                  <tr className="bg-sky-50">
+                    <th className="border border-slate-800 p-2 w-10">No</th>
+                    <th className="border border-slate-800 p-2 w-28">Tanggal</th>
+                    <th className="border border-slate-800 p-2 w-36">Lokasi / Desa</th>
+                    <th className="border border-slate-800 p-2">Uraian Kegiatan Kunjungan Lapangan</th>
+                    <th className="border border-slate-800 p-2 w-40">Output / Hasil</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activities.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada data kunjungan lapangan.</td>
+                    </tr>
+                  ) : (
+                    activities.map((act, idx) => (
+                      <tr key={act.id}>
+                        <td className="border border-slate-800 p-2 text-center">{idx + 1}</td>
+                        <td className="border border-slate-800 p-2">{act.tanggal}</td>
+                        <td className="border border-slate-800 p-2">{act.lokasi || '-'}</td>
+                        <td className="border border-slate-800 p-2">{act.uraian}</td>
+                        <td className="border border-slate-800 p-2">{act.output || '-'}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'cover' && (
+          <div>
+            <div className="no-print flex items-center justify-between bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-3 mb-4">
+              <span className="text-sm font-semibold text-sky-950">Cetak Cover Laporan Bulanan</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak Cover
+              </button>
+            </div>
+            <div className="print-sheet bg-white border-2 border-sky-300 rounded-xl p-10 font-serif text-slate-900 shadow-sm min-h-[520px] flex flex-col justify-between text-center">
+              <div className="border-b border-sky-200 pb-4">
+                <p className="text-sm font-bold tracking-wide uppercase text-sky-900">Laporan Bulanan Pendamping Desa</p>
+                <p className="text-xs uppercase mt-1">
+                  Kecamatan {identitas.kecamatan || '...........................'} • Kabupaten {identitas.kabupaten || '...........................'}
+                </p>
+              </div>
+              <div className="my-8 space-y-3">
+                <div className="inline-block bg-sky-100 text-sky-900 text-xs font-semibold px-4 py-1 rounded-full">
+                  PERIODE LAPORAN: {periode ? periode.toUpperCase() : '....................'}
+                </div>
+                <h2 className="text-2xl font-bold uppercase leading-snug">
+                  Rekapitulasi Kinerja, Kunjungan Lapangan, LWK & Rencana Kerja Bulanan
+                </h2>
+                <p className="text-sm text-slate-700">Provinsi {identitas.provinsi || '...........................'}</p>
+              </div>
+              <div className="border-t border-sky-200 pt-6 text-sm space-y-1">
+                <p className="text-xs uppercase text-slate-600">Disusun Oleh:</p>
+                <p className="text-base font-bold underline">{identitas.nama || '........................................'}</p>
+                <p>{identitas.jabatan || '........................................'}</p>
+                {identitas.nomorId && <p className="text-xs">ID / NIP: {identitas.nomorId}</p>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'pengesahan' && (
+          <div>
+            <div className="no-print flex items-center justify-between bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-3 mb-4">
+              <span className="text-sm font-semibold text-sky-950">Bukti Pengesahan Kunjungan Lapangan</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak Dokumen
+              </button>
+            </div>
+            <div className="print-sheet bg-white border border-sky-200 rounded-xl p-8 font-serif text-slate-900 shadow-sm">
+              <h2 className="text-lg font-bold text-center uppercase underline mb-4">
+                Bukti Pengesahan Kunjungan Lapangan
+              </h2>
+              <p className="text-sm mb-4 leading-relaxed">
+                Menerangkan bahwa pelaksana tugas <strong>{identitas.nama || '...........................'}</strong> ({identitas.jabatan || '...........................'}) telah melaksanakan kunjungan lapangan sebanyak <strong>{activities.length}</strong> kegiatan pada periode <strong>{periode || '...........................'}</strong> di wilayah Kecamatan <strong>{identitas.kecamatan || '...........................'}</strong>.
+              </p>
+              <table className="w-full border-collapse border border-slate-800 text-xs mb-8">
+                <thead>
+                  <tr className="bg-sky-50">
+                    <th className="border border-slate-800 p-2 w-10">No</th>
+                    <th className="border border-slate-800 p-2 w-28">Tanggal</th>
+                    <th className="border border-slate-800 p-2">Lokasi / Desa</th>
+                    <th className="border border-slate-800 p-2">Kegiatan</th>
+                    <th className="border border-slate-800 p-2 w-32">Paraf / Pengesahan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activities.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada data kunjungan untuk disahkan.</td>
+                    </tr>
+                  ) : (
+                    activities.map((act, idx) => (
+                      <tr key={act.id}>
+                        <td className="border border-slate-800 p-2 text-center">{idx + 1}</td>
+                        <td className="border border-slate-800 p-2">{act.tanggal}</td>
+                        <td className="border border-slate-800 p-2">{act.lokasi || '-'}</td>
+                        <td className="border border-slate-800 p-2">{act.uraian}</td>
+                        <td className="border border-slate-800 p-2 text-center text-slate-400">...............</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+              <div className="grid grid-cols-2 gap-8 text-sm text-center mt-6">
+                <div>
+                  <p>Mengetahui / Mengesahkan,</p>
+                  <p className="mb-16">{identitas.namaPengesah || 'Pejabat / Pihak Pengesah'}</p>
+                  <p className="font-bold underline">{identitas.namaPengesah || '........................................'}</p>
+                </div>
+                <div>
+                  <p>{identitas.kecamatan || '.....................'}, {periode || '.....................'}</p>
+                  <p className="mb-16">Pelaksana,</p>
+                  <p className="font-bold underline">{identitas.nama || '........................................'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'rencana' && (
+          <div>
+            <div className="no-print flex items-center justify-between bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-3 mb-4">
+              <span className="text-sm font-semibold text-sky-950">Rencana Kerja Bulan Selanjutnya</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak Dokumen
+              </button>
+            </div>
+            <div className="print-sheet bg-white border border-sky-200 rounded-xl p-8 font-serif text-slate-900 shadow-sm">
+              <div className="text-center border-b-2 border-slate-800 pb-3 mb-5">
+                <h2 className="text-lg font-bold uppercase">Rencana Kerja Bulan Selanjutnya</h2>
+                <p className="text-sm">{identitas.nama || '...........................'} • {identitas.kecamatan || '...........................'}</p>
+              </div>
+              <table className="w-full border-collapse border border-slate-800 text-xs">
+                <thead>
+                  <tr className="bg-sky-50">
+                    <th className="border border-slate-800 p-2 w-10">No</th>
+                    <th className="border border-slate-800 p-2 w-28">Waktu / Minggu</th>
+                    <th className="border border-slate-800 p-2 w-36">Lokasi / Desa</th>
+                    <th className="border border-slate-800 p-2">Agenda Rencana Kerja</th>
+                    <th className="border border-slate-800 p-2 w-40">Target Output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rencanaKerja.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada rencana kerja. Tambahkan di tab Input Data.</td>
+                    </tr>
+                  ) : (
+                    rencanaKerja.map((plan, idx) => (
+                      <tr key={plan.id}>
+                        <td className="border border-slate-800 p-2 text-center">{idx + 1}</td>
+                        <td className="border border-slate-800 p-2">{plan.mingguKe}</td>
+                        <td className="border border-slate-800 p-2">{plan.lokasi || '-'}</td>
+                        <td className="border border-slate-800 p-2">{plan.agenda}</td>
+                        <td className="border border-slate-800 p-2">{plan.targetOutput}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'lwk' && (
+          <div>
+            <div className="no-print flex items-center justify-between bg-sky-100/80 border border-sky-200 rounded-lg px-4 py-3 mb-4">
+              <span className="text-sm font-semibold text-sky-950">Lembar Waktu Kerja Individu / LWK</span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium px-4 py-2 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak LWK
+              </button>
+            </div>
+            <div className="print-sheet bg-white border border-sky-200 rounded-xl p-8 font-serif text-slate-900 shadow-sm">
+              <div className="text-center border-b-2 border-slate-800 pb-3 mb-4">
+                <h2 className="text-lg font-bold uppercase">Lembar Waktu Kerja Individu (LWK)</h2>
+                <p className="text-sm">Periode: {periode || '.............................'}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-sm mb-4">
+                <div><strong>Nama Individu:</strong> {identitas.nama || '.................................'}</div>
+                <div><strong>ID / NIP:</strong> {identitas.nomorId || '.................................'}</div>
+                <div><strong>Jabatan:</strong> {identitas.jabatan || '.................................'}</div>
+                <div><strong>Total Jam Kerja:</strong> {totalJam} Jam</div>
+              </div>
+              <table className="w-full border-collapse border border-slate-800 text-xs">
+                <thead>
+                  <tr className="bg-sky-50">
+                    <th className="border border-slate-800 p-2 w-10">No</th>
+                    <th className="border border-slate-800 p-2 w-28">Tanggal</th>
+                    <th className="border border-slate-800 p-2 w-36">Lokasi</th>
+                    <th className="border border-slate-800 p-2">Aktivitas Kerja</th>
+                    <th className="border border-slate-800 p-2 w-20 text-center">Jam</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activities.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="border border-slate-800 p-4 text-center">Belum ada catatan Lembar Waktu Kerja.</td>
+                    </tr>
+                  ) : (
+                    activities.map((act, idx) => (
+                      <tr key={act.id}>
+                        <td className="border border-slate-800 p-2 text-center">{idx + 1}</td>
+                        <td className="border border-slate-800 p-2">{act.tanggal}</td>
+                        <td className="border border-slate-800 p-2">{act.lokasi || '-'}</td>
+                        <td className="border border-slate-800 p-2">{act.uraian}</td>
+                        <td className="border border-slate-800 p-2 text-center">{act.jamKerja}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-sky-50 font-bold">
+                    <td colSpan="4" className="border border-slate-800 p-2 text-right">Total Jam Kerja Bulanan</td>
+                    <td className="border border-slate-800 p-2 text-center">{totalJam} Jam</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
